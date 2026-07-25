@@ -411,6 +411,10 @@ func TestDeactivateCommand_CompletesAfterEvacuation(t *testing.T) {
 
 func TestSavedataCommand(t *testing.T) {
 	events := json.RawMessage(`[
+		{"challengeId":"a1b2c3d4-...","type":"save","elapsedTime":78,"timestamp":"2026-07-18T12:30:00Z",
+		 "archiveName":"2026-07-18T12-30-00","trigger":{"kind":"boss","mobId":"minecraft:zombie"}},
+		{"challengeId":"a1b2c3d4-...","type":"save","elapsedTime":1200,"timestamp":"2026-07-18T12:40:00Z",
+		 "archiveName":"2026-07-18T12-40-00","trigger":{"kind":"manual","player":"11111111-2222-3333-4444-555555555555"}},
 		{"challengeId":"a1b2c3d4-...","type":"clear","elapsedTime":1500,"timestamp":"2026-07-18T12:45:00Z",
 		 "trigger":{"kind":"boss","mobId":"twilightforest:ur_ghast"}}
 	]`)
@@ -427,8 +431,21 @@ func TestSavedataCommand(t *testing.T) {
 	if err := mgr.Do(context.Background(), src, "savedata"); err != nil {
 		t.Fatalf("Do: %v", err)
 	}
-	if !strings.Contains(src.last(), "a1b2c3d4") || !strings.Contains(src.last(), "クリア") {
-		t.Fatalf("last message = %q, want it to mention the challengeId and clear event", src.last())
+	last := src.last()
+	if !strings.Contains(last, "a1b2c3d4") || !strings.Contains(last, "クリア") {
+		t.Fatalf("last message = %q, want it to mention the challengeId and clear event", last)
+	}
+	// Boss mob IDs are shown as their bare (namespace-stripped) ID, not a
+	// translated name (formatTrigger in cmd_records.go) — this holds for
+	// vanilla (minecraft:zombie) and modded (twilightforest:ur_ghast) alike.
+	if !strings.Contains(last, "セーブ（zombie討伐）") {
+		t.Fatalf("last message = %q, want the boss mob ID for the first save event", last)
+	}
+	if !strings.Contains(last, "セーブ（手動）") {
+		t.Fatalf("last message = %q, want a manual-trigger label for the second save event", last)
+	}
+	if !strings.Contains(last, "ur_ghast討伐") {
+		t.Fatalf("last message = %q, want the modded mob ID for the clear event", last)
 	}
 }
 

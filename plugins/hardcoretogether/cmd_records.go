@@ -103,7 +103,7 @@ func formatRecordEvent(e managerclient.RecordEvent) string {
 		if name == "" {
 			name = "（無題）"
 		}
-		return fmt.Sprintf("  [%s] セーブ「%s」（経過 %s）", ts, name, elapsed)
+		return fmt.Sprintf("  [%s] セーブ%s「%s」（経過 %s）", ts, formatTrigger(e.Trigger), name, elapsed)
 	default:
 		return fmt.Sprintf("  [%s] %s（経過 %s）", ts, e.Type, elapsed)
 	}
@@ -111,7 +111,10 @@ func formatRecordEvent(e managerclient.RecordEvent) string {
 
 // formatTrigger describes what caused a save/clear event, or "" if there is
 // nothing worth showing (no trigger, or a kind formatSaveDataReport doesn't
-// know how to describe).
+// know how to describe). Boss mob names are shown as their bare (namespace-
+// stripped) entity ID rather than a translated name: boss lists are
+// per-deployment config and may reference any modded entity, so a hardcoded
+// translation table would inevitably be incomplete and need upkeep.
 func formatTrigger(t *managerclient.Trigger) string {
 	if t == nil {
 		return ""

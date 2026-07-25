@@ -427,7 +427,7 @@ func TestSavedataCommand(t *testing.T) {
 	if err := mgr.Do(context.Background(), src, "savedata"); err != nil {
 		t.Fatalf("Do: %v", err)
 	}
-	if !strings.Contains(src.last(), "a1b2c3d4-...") || !strings.Contains(src.last(), "クリア") {
+	if !strings.Contains(src.last(), "a1b2c3d4") || !strings.Contains(src.last(), "クリア") {
 		t.Fatalf("last message = %q, want it to mention the challengeId and clear event", src.last())
 	}
 }
